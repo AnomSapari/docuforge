@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuForge — Buat Dokumen Kerja Profesional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f0e0c;
+      --paper: #f5f2eb;
+      --cream: #ede9df;
+      --accent: #d4541a;
+      --accent-light: #f0795a;
+      --teal: #1a6b5e;
+      --teal-light: #2a8f7e;
+      --gold: #c49a3c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display { font-family: 'Syne', sans-serif; }
+
+    /* Grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(245, 242, 235, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(15,14,12,0.08);
+    }
+
+    /* Hero */
+    .hero-bg {
+      background-color: var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 60% 40%, #2a1f0e 0%, #0f0e0c 100%);
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212,84,26,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,84,26,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridShift 20s linear infinite;
+    }
+    @keyframes gridShift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(48px, 48px); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212,84,26,0.15);
+      border: 1px solid rgba(212,84,26,0.35);
+      color: #f0795a;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      line-height: 1.0;
+      color: #f5f2eb;
+      letter-spacing: -0.02em;
+    }
+    .hero-title .accent { color: var(--accent-light); }
+    .hero-title .line2 {
+      display: block;
+      color: rgba(245,242,235,0.4);
+      font-weight: 700;
+    }
+
+    .hero-desc {
+      color: rgba(245,242,235,0.55);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      max-width: 480px;
+    }
+
+    /* CTA Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #c04415; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: rgba(245,242,235,0.7);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 14px 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(245,242,235,0.15);
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: rgba(245,242,235,0.4); color: #f5f2eb; }
+
+    /* Floating doc mockup */
+    .doc-mockup {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45), 0 4px 16px rgba(0,0,0,0.2);
+      overflow: hidden;
+      transform: perspective(1000px) rotateY(-8deg) rotateX(4deg);
+      transition: transform 0.4s ease;
+    }
+    .doc-mockup:hover { transform: perspective(1000px) rotateY(-2deg) rotateX(1deg); }
+    .doc-header { background: #f8f8f8; border-bottom: 1px solid #eee; padding: 10px 14px; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* Stat chips */
+    .stat-chip {
+      background: rgba(245,242,235,0.07);
+      border: 1px solid rgba(245,242,235,0.1);
+      border-radius: 10px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #f5f2eb;
+    }
+    .stat-label { font-size: 11px; color: rgba(245,242,235,0.45); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+
+    /* Features section */
+    .features-section { background: var(--paper); }
+
+    .feature-card {
+      background: var(--cream);
+      border: 1px solid rgba(15,14,12,0.08);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(15,14,12,0.1); }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .feature-card.orange::before { background: linear-gradient(90deg, var(--accent), var(--accent-light)); }
+    .feature-card.teal::before { background: linear-gradient(90deg, var(--teal), var(--teal-light)); }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 1.25rem;
+    }
+    .icon-orange { background: rgba(212,84,26,0.1); }
+    .icon-teal { background: rgba(26,107,94,0.1); }
+
+    /* How it works */
+    .how-section { background: var(--ink); color: var(--paper); }
+
+    .step-num-big {
+      font-family: 'Syne', sans-serif;
+      font-size: 5rem;
+      font-weight: 800;
+      color: rgba(245,242,235,0.06);
+      line-height: 1;
+      position: absolute;
+      top: -10px;
+      left: -8px;
+    }
+
+    /* Pricing */
+    .pricing-card {
+      border: 1px solid rgba(15,14,12,0.1);
+      border-radius: 20px;
+      padding: 2.25rem;
+      background: var(--cream);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(15,14,12,0.08); }
+    .pricing-card.featured {
+      background: var(--ink);
+      border-color: var(--accent);
+      color: var(--paper);
+    }
+    .price-big {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+    }
+
+    .check-item { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; margin-bottom: 10px; }
+    .check-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; }
+    .check-yes { background: rgba(26,107,94,0.15); color: var(--teal); }
+    .check-no { background: rgba(15,14,12,0.06); color: rgba(15,14,12,0.25); }
+    .check-yes-dark { background: rgba(42,143,126,0.2); color: #5fd4c2; }
+
+    /* Testimonial section */
+    .testi-card {
+      background: var(--cream);
+      border: 1px solid rgba(15,14,12,0.08);
+      border-radius: 16px;
+      padding: 1.75rem;
+    }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+
+    /* CTA section */
+    .cta-section {
+      background: var(--accent);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.45s; }
+    .delay-5 { animation-delay: 0.6s; }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Mobile nav */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+
+    /* Tag pill */
+    .tag { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+    .tag-orange { background: rgba(212,84,26,0.1); color: var(--accent); }
+    .tag-teal { background: rgba(26,107,94,0.1); color: var(--teal); }
+
+    /* Section label */
+    .section-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ NAVBAR ═══ -->
+<nav>
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="index.html" class="flex items-center gap-2 text-[var(--ink)] no-underline">
+      <div style="width:32px;height:32px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="2" y="2" width="14" height="3" rx="1" fill="#f5f2eb"/>
+          <rect x="2" y="7.5" width="9" height="2.5" rx="1" fill="var(--accent-light)"/>
+          <rect x="2" y="12" width="11" height="2.5" rx="1" fill="rgba(245,242,235,0.4)"/>
+        </svg>
+      </div>
+      <span class="font-display font-bold text-lg" style="font-family:'Syne',sans-serif;">DocuForge</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <a href="#fitur" class="text-[var(--ink)] hover:text-[var(--accent)] transition-colors" style="opacity:0.7;">Fitur</a>
+      <a href="#cara-pakai" class="text-[var(--ink)] hover:text-[var(--accent)] transition-colors" style="opacity:0.7;">Cara Pakai</a>
+      <a href="#harga" class="text-[var(--ink)] hover:text-[var(--accent)] transition-colors" style="opacity:0.7;">Harga</a>
+    </div>
+
+    <div class="hidden md:flex items-center gap-3">
+      <a href="pages/cv-builder.html" class="text-sm font-medium px-4 py-2 rounded-lg transition-colors hover:bg-[var(--cream)]" style="color:var(--ink);opacity:0.7;text-decoration:none;">Masuk</a>
+      <a href="pages/cv-builder.html" class="btn-primary" style="padding:10px 20px;font-size:0.85rem;">Mulai Gratis →</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="hamburger" class="md:hidden p-2 rounded-lg" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <rect y="4" width="22" height="2" rx="1" fill="var(--ink)"/>
+        <rect y="10" width="16" height="2" rx="1" fill="var(--ink)"/>
+        <rect y="16" width="22" height="2" rx="1" fill="var(--ink)"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden border-t border-black/5 px-6 py-4">
+    <div class="flex flex-col gap-4 text-sm font-medium">
+      <a href="#fitur" class="text-[var(--ink)]" style="opacity:0.7;" onclick="toggleMenu()">Fitur</a>
+      <a href="#cara-pakai" class="text-[var(--ink)]" style="opacity:0.7;" onclick="toggleMenu()">Cara Pakai</a>
+      <a href="#harga" class="text-[var(--ink)]" style="opacity:0.7;" onclick="toggleMenu()">Harga</a>
+      <a href="pages/cv-builder.html" class="btn-primary text-center">Mulai Gratis →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ HERO ═══════ -->
+<section class="hero-bg pt-16" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;">
+  <div class="hero-grid"></div>
+
+  <div class="max-w-6xl mx-auto px-6 py-20 md:py-28 relative z-10 w-full">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: Copy -->
+      <div>
+        <div class="hero-badge fade-up delay-1">
+          <span style="width:6px;height:6px;background:#f0795a;border-radius:50%;animation:pulse 2s infinite;"></span>
+          Platform Dokumen Kerja Indonesia
+        </div>
+
+        <h1 class="hero-title mt-6 fade-up delay-2">
+          Buat Dokumen<br>
+          <span class="accent">Profesional</span><br>
+          <span class="line2">Dalam Hitungan Menit</span>
+        </h1>
+
+        <p class="hero-desc mt-6 fade-up delay-3">
+          CV, absensi, dan dokumen kantor yang rapi & siap pakai.
+          Gratis digunakan, download kualitas premium dengan harga terjangkau.
+        </p>
+
+        <div class="flex flex-wrap gap-3 mt-8 fade-up delay-4">
+          <a href="pages/cv-builder.html" class="btn-primary">
+            Buat CV Sekarang
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="pages/absen-builder.html" class="btn-secondary">
+            Buat Absensi
+          </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3 mt-12 fade-up delay-5">
+          <div class="stat-chip">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Gratis pakai</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-num">2+</div>
+            <div class="stat-label">Jenis dokumen</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-num">5 mnt</div>
+            <div class="stat-label">Selesai & siap</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Document Mockup -->
+      <div class="hidden md:flex justify-center fade-up delay-3">
+        <div style="position:relative;width:340px;">
+
+          <!-- Main doc -->
+          <div class="doc-mockup" style="width:300px;">
+            <div class="doc-header">
+              <div class="dot" style="background:#ff5f57;"></div>
+              <div class="dot" style="background:#febc2e;"></div>
+              <div class="dot" style="background:#28c840;"></div>
+              <span style="font-size:11px;color:#999;margin-left:8px;font-family:'DM Sans',sans-serif;">curriculum-vitae.pdf</span>
+            </div>
+            <div style="padding:20px;background:#fff;">
+              <!-- CV Preview -->
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#d4541a,#f0795a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;font-family:'Syne',sans-serif;">R</div>
+                <div>
+                  <div style="font-weight:600;font-size:13px;font-family:'Syne',sans-serif;">Rizky Pratama</div>
+                  <div style="font-size:11px;color:#999;">Frontend Developer</div>
+                </div>
+              </div>
+              <div style="width:100%;height:1px;background:#f0f0f0;margin-bottom:12px;"></div>
+              <div style="font-size:10px;font-weight:600;color:#d4541a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Pengalaman Kerja</div>
+              <div style="background:#f8f8f8;border-radius:6px;padding:8px 10px;margin-bottom:6px;">
+                <div style="font-size:11px;font-weight:600;">PT. Maju Bersama</div>
+                <div style="font-size:10px;color:#999;">2021 – Sekarang • Jakarta</div>
+              </div>
+              <div style="background:#f8f8f8;border-radius:6px;padding:8px 10px;margin-bottom:12px;">
+                <div style="font-size:11px;font-weight:600;">CV. Karya Digital</div>
+                <div style="font-size:10px;color:#999;">2019 – 2021 • Bandung</div>
+              </div>
+              <div style="font-size:10px;font-weight:600;color:#d4541a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Keahlian</div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <span style="background:rgba(212,84,26,0.08);color:#d4541a;font-size:9px;padding:3px 7px;border-radius:999px;font-weight:500;">HTML/CSS</span>
+                <span style="background:rgba(212,84,26,0.08);color:#d4541a;font-size:9px;padding:3px 7px;border-radius:999px;font-weight:500;">JavaScript</span>
+                <span style="background:rgba(212,84,26,0.08);color:#d4541a;font-size:9px;padding:3px 7px;border-radius:999px;font-weight:500;">Figma</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating absen card -->
+          <div style="position:absolute;bottom:-30px;right:-30px;background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,0.18);padding:14px 16px;width:190px;border:1px solid rgba(26,107,94,0.15);">
+            <div style="font-size:10px;font-weight:600;color:var(--teal);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Absensi Harian</div>
+            <div style="font-size:11px;display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="color:#666;">Ahmad S.</span>
+              <span style="color:#28a745;font-weight:600;">✓ Hadir</span>
+            </div>
+            <div style="font-size:11px;display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="color:#666;">Budi W.</span>
+              <span style="color:#28a745;font-weight:600;">✓ Hadir</span>
+            </div>
+            <div style="font-size:11px;display:flex;justify-content:space-between;">
+              <span style="color:#666;">Citra M.</span>
+              <span style="color:#dc3545;font-weight:600;">✗ Izin</span>
+            </div>
+          </div>
+
+          <!-- Floating badge -->
+          <div style="position:absolute;top:-18px;left:-20px;background:var(--accent);color:#fff;border-radius:10px;padding:8px 12px;font-size:10px;font-weight:600;font-family:'Syne',sans-serif;letter-spacing:0.04em;box-shadow:0 8px 24px rgba(212,84,26,0.4);">
+            ↓ Download PDF
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Wave divider -->
+  <div style="position:relative;overflow:hidden;line-height:0;margin-top:auto;">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="width:100%;height:60px;display:block;">
+      <path d="M0,40 C360,0 1080,60 1440,20 L1440,60 L0,60 Z" fill="var(--paper)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ FITUR ══════ -->
+<section id="fitur" class="features-section py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-eyebrow">Fitur Utama</div>
+      <h2 class="font-display text-4xl md:text-5xl font-bold mt-2" style="letter-spacing:-0.02em;">Semua yang Anda Butuhkan<br>untuk Dokumen Kerja</h2>
+      <p class="mt-4 text-lg" style="opacity:0.6;max-width:520px;margin-left:auto;margin-right:auto;">Dua tools dalam satu platform. Simpel, cepat, hasil profesional.</p>
+    </div>
+
+    <!-- Main feature cards -->
+    <div class="grid md:grid-cols-2 gap-6 mb-6">
+
+      <!-- CV Builder -->
+      <div class="feature-card orange reveal">
+        <div class="feature-icon icon-orange">📄</div>
+        <span class="tag tag-orange">CV Builder</span>
+        <h3 class="font-display text-2xl font-bold mt-3 mb-2" style="letter-spacing:-0.01em;">Buat CV Profesional<br>Tanpa Ribet</h3>
+        <p style="opacity:0.65;line-height:1.75;font-size:0.95rem;">Isi form, lihat hasilnya langsung. Pilih template yang sesuai kepribadian dan industri Anda. Download PDF siap kirim ke HRD.</p>
+
+        <div class="mt-6 space-y-2">
+          <div class="check-item"><span class="check-icon check-yes">✓</span> <span style="opacity:0.8;">Preview real-time saat mengetik</span></div>
+          <div class="check-item"><span class="check-icon check-yes">✓</span> <span style="opacity:0.8;">Multiple template pilihan</span></div>
+          <div class="check-item"><span class="check-icon check-yes">✓</span> <span style="opacity:0.8;">Format ATS-friendly</span></div>
+          <div class="check-item"><span class="check-icon check-yes">✓</span> <span style="opacity:0.8;">Gratis dibuat, bayar saat download</span></div>
+        </div>
+
+        <a href="pages/cv-builder.html" class="btn-primary mt-8 inline-flex" style="background:var(--accent);">
+          Buat CV Sekarang →
+        </a>
+      </div>
+
+      <!-- Absen Builder -->
+      <div class="feature-card teal reveal">
+        <div class="feature-icon icon-teal">📋</div>
+        <span class="tag tag-teal">Absen Builder</span>
+        <h3 class="font-display text-2xl font-bold mt-3 mb-2" style="letter-spacing:-0.01em;">Kelola Absensi Kantor<br>Lebih Terstruktur</h3>
+        <p style="opacity:0.65;line-height:1.75;font-size:0.95rem;">Buat form absensi harian atau bulanan dengan mudah. Rekap otomatis, export ke PDF atau Excel, langsung siap dipakai.</p>
+
+        <div class="mt-6 space-y-2">
+          <div class="check-item"><span class="check-icon" style="background:rgba(26,107,94,0.12);color:var(--teal);">✓</span> <span style="opacity:0.8;">Input data karyawan mudah</span></div>
+          <div class="check-item"><span class="check-icon" style="background:rgba(26,107,94,0.12);color:var(--teal);">✓</span> <span style="opacity:0.8;">Rekap hadir / izin / sakit otomatis</span></div>
+          <div class="check-item"><span class="check-icon" style="background:rgba(26,107,94,0.12);color:var(--teal);">✓</span> <span style="opacity:0.8;">Tabel bersih & profesional</span></div>
+          <div class="check-item"><span class="check-icon" style="background:rgba(26,107,94,0.12);color:var(--teal);">✓</span> <span style="opacity:0.8;">Export siap untuk laporan</span></div>
+        </div>
+
+        <a href="pages/absen-builder.html" class="btn-primary mt-8 inline-flex" style="background:var(--teal);">
+          Buat Absensi →
+        </a>
+      </div>
+    </div>
+
+    <!-- Small feature cards row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
+      <div class="bg-[var(--cream)] border border-black/8 rounded-2xl p-5 text-center">
+        <div style="font-size:24px;margin-bottom:8px;">⚡</div>
+        <div class="font-display font-bold text-sm">Super Cepat</div>
+        <div style="font-size:12px;opacity:0.55;margin-top:3px;">Selesai dalam 5 menit</div>
+      </div>
+      <div class="bg-[var(--cream)] border border-black/8 rounded-2xl p-5 text-center">
+        <div style="font-size:24px;margin-bottom:8px;">🔒</div>
+        <div class="font-display font-bold text-sm">Data Aman</div>
+        <div style="font-size:12px;opacity:0.55;margin-top:3px;">Tidak disimpan di server</div>
+      </div>
+      <div class="bg-[var(--cream)] border border-black/8 rounded-2xl p-5 text-center">
+        <div style="font-size:24px;margin-bottom:8px;">📱</div>
+        <div class="font-display font-bold text-sm">Responsive</div>
+        <div style="font-size:12px;opacity:0.55;margin-top:3px;">HP & laptop friendly</div>
+      </div>
+      <div class="bg-[var(--cream)] border border-black/8 rounded-2xl p-5 text-center">
+        <div style="font-size:24px;margin-bottom:8px;">🇮🇩</div>
+        <div class="font-display font-bold text-sm">Lokal</div>
+        <div style="font-size:12px;opacity:0.55;margin-top:3px;">Dirancang untuk Indonesia</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ HOW IT WORKS ═ -->
+<section id="cara-pakai" class="how-section py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-eyebrow" style="color:var(--accent-light);">Cara Pakai</div>
+      <h2 class="font-display text-4xl md:text-5xl font-bold mt-2" style="letter-spacing:-0.02em;color:var(--paper);">Tiga Langkah,<br>Dokumen Jadi</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="reveal" style="position:relative;background:rgba(245,242,235,0.05);border:1px solid rgba(245,242,235,0.08);border-radius:16px;padding:2rem;">
+        <div class="step-num-big">01</div>
+        <div style="position:relative;z-index:1;">
+          <div style="width:44px;height:44px;background:rgba(212,84,26,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1.25rem;">✏️</div>
+          <h3 class="font-display text-xl font-bold mb-2" style="color:var(--paper);">Isi Data Anda</h3>
+          <p style="color:rgba(245,242,235,0.55);font-size:0.9rem;line-height:1.7;">Isi form dengan data diri, pengalaman kerja, keahlian, dan info lain yang diperlukan.</p>
+        </div>
+      </div>
+
+      <div class="reveal" style="position:relative;background:rgba(245,242,235,0.05);border:1px solid rgba(245,242,235,0.08);border-radius:16px;padding:2rem;">
+        <div class="step-num-big">02</div>
+        <div style="position:relative;z-index:1;">
+          <div style="width:44px;height:44px;background:rgba(196,154,60,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1.25rem;">👁️</div>
+          <h3 class="font-display text-xl font-bold mb-2" style="color:var(--paper);">Preview Langsung</h3>
+          <p style="color:rgba(245,242,235,0.55);font-size:0.9rem;line-height:1.7;">Lihat hasil dokumen Anda secara real-time. Ubah apa saja sampai terlihat sempurna.</p>
+        </div>
+      </div>
+
+      <div class="reveal" style="position:relative;background:rgba(245,242,235,0.05);border:1px solid rgba(245,242,235,0.08);border-radius:16px;padding:2rem;">
+        <div class="step-num-big">03</div>
+        <div style="position:relative;z-index:1;">
+          <div style="width:44px;height:44px;background:rgba(26,107,94,0.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1.25rem;">⬇️</div>
+          <h3 class="font-display text-xl font-bold mb-2" style="color:var(--paper);">Download PDF</h3>
+          <p style="color:rgba(245,242,235,0.55);font-size:0.9rem;line-height:1.7;">Download dokumen berkualitas tinggi. Gratis pakai, bayar kecil untuk versi premium PDF.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ PRICING ════ -->
+<section id="harga" class="py-24" style="background:var(--paper);">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <div class="text-center mb-14 reveal">
+      <div class="section-eyebrow">Harga</div>
+      <h2 class="font-display text-4xl md:text-5xl font-bold mt-2" style="letter-spacing:-0.02em;">Mulai Gratis,<br>Upgrade Kapan Saja</h2>
+      <p class="mt-4" style="opacity:0.55;max-width:420px;margin-left:auto;margin-right:auto;">Tidak perlu kartu kredit. Buat dan preview dokumen Anda sepenuhnya gratis.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+
+      <!-- Free -->
+      <div class="pricing-card reveal">
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;opacity:0.5;margin-bottom:1rem;">Gratis</div>
+        <div class="price-big">Rp 0</div>
+        <div style="font-size:13px;opacity:0.5;margin-top:4px;margin-bottom:1.5rem;">Selamanya gratis</div>
+        <div style="width:100%;height:1px;background:rgba(15,14,12,0.08);margin-bottom:1.5rem;"></div>
+
+        <div class="check-item"><span class="check-icon check-yes">✓</span> Buat CV (semua data)</div>
+        <div class="check-item"><span class="check-icon check-yes">✓</span> Buat form absensi</div>
+        <div class="check-item"><span class="check-icon check-yes">✓</span> Preview real-time</div>
+        <div class="check-item"><span class="check-icon check-no">—</span> <span style="opacity:0.35;">Download PDF kualitas tinggi</span></div>
+        <div class="check-item"><span class="check-icon check-no">—</span> <span style="opacity:0.35;">Hapus watermark</span></div>
+        <div class="check-item"><span class="check-icon check-no">—</span> <span style="opacity:0.35;">Template premium</span></div>
+
+        <a href="pages/cv-builder.html" style="display:block;text-align:center;margin-top:2rem;padding:12px;border:1px solid rgba(15,14,12,0.15);border-radius:8px;font-family:'Syne',sans-serif;font-weight:600;font-size:0.9rem;color:var(--ink);text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='var(--cream)'" onmouseout="this.style.background='transparent'">
+          Mulai Gratis
+        </a>
+      </div>
+
+      <!-- Premium -->
+      <div class="pricing-card featured reveal">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;opacity:0.5;">Premium</div>
+          <span style="background:var(--accent);color:#fff;font-size:10px;font-weight:600;padding:3px 10px;border-radius:999px;">POPULER</span>
+        </div>
+        <div class="price-big" style="color:var(--paper);">Rp 5.000</div>
+        <div style="font-size:13px;opacity:0.4;margin-top:4px;margin-bottom:1.5rem;">per dokumen</div>
+        <div style="width:100%;height:1px;background:rgba(245,242,235,0.08);margin-bottom:1.5rem;"></div>
+
+        <div class="check-item" style="color:var(--paper);"><span class="check-icon check-yes-dark">✓</span> Buat CV (semua data)</div>
+        <div class="check-item" style="color:var(--paper);"><span class="check-icon check-yes-dark">✓</span> Buat form absensi</div>
+        <div class="check-item" style="color:var(--paper);"><span class="check-icon check-yes-dark">✓</span> Preview real-time</div>
+        <div class="check-item" style="color:var(--paper);"><span class="check-icon check-yes-dark">✓</span> Download PDF kualitas tinggi</div>
+        <div class="check-item" style="color:var(--paper);"><span class="check-icon check-yes-dark">✓</span> Tanpa watermark</div>
+        <div class="check-item" style="color:var(--paper);"><span class="check-icon check-yes-dark">✓</span> Template premium</div>
+
+        <a href="pages/cv-builder.html" class="btn-primary" style="display:block;text-align:center;margin-top:2rem;background:var(--accent);">
+          Download Premium →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ TESTIMONIAL ═ -->
+<section style="background:var(--cream);padding:5rem 0;">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-12 reveal">
+      <div class="section-eyebrow">Testimoni</div>
+      <h2 class="font-display text-3xl md:text-4xl font-bold mt-2" style="letter-spacing:-0.02em;">Mereka Sudah Pakai DocuForge</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="testi-card reveal">
+        <div style="color:var(--gold);font-size:14px;margin-bottom:10px;">★★★★★</div>
+        <p style="font-size:0.9rem;line-height:1.75;opacity:0.75;margin-bottom:1.25rem;">"CV saya jadi lebih rapi dan profesional dalam 10 menit! HRD langsung panggil interview. Recommended banget!"</p>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="background:rgba(212,84,26,0.15);color:var(--accent);">AR</div>
+          <div>
+            <div style="font-weight:600;font-size:13px;">Andi Rahmat</div>
+            <div style="font-size:11px;opacity:0.5;">Fresh Graduate, Jakarta</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal">
+        <div style="color:var(--gold);font-size:14px;margin-bottom:10px;">★★★★★</div>
+        <p style="font-size:0.9rem;line-height:1.75;opacity:0.75;margin-bottom:1.25rem;">"Fitur absensi sangat membantu untuk tim saya. Tidak perlu beli software mahal lagi. Praktis dan bersih hasilnya."</p>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="background:rgba(26,107,94,0.12);color:var(--teal);">DS</div>
+          <div>
+            <div style="font-weight:600;font-size:13px;">Dewi Sartika</div>
+            <div style="font-size:11px;opacity:0.5;">Manajer HRD, Bandung</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal">
+        <div style="color:var(--gold);font-size:14px;margin-bottom:10px;">★★★★★</div>
+        <p style="font-size:0.9rem;line-height:1.75;opacity:0.75;margin-bottom:1.25rem;">"Harga Rp 5.000 sangat worth it! Kualitas PDF-nya bagus, tidak ada watermark. Saya sudah pakai 3x buat lamaran."</p>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="background:rgba(196,154,60,0.15);color:var(--gold);">MF</div>
+          <div>
+            <div style="font-weight:600;font-size:13px;">M. Fadhil</div>
+            <div style="font-size:11px;opacity:0.5;">Mahasiswa, Surabaya</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ CTA BOTTOM ══ -->
+<section class="cta-section py-24 text-center">
+  <div class="max-w-3xl mx-auto px-6 relative z-10 reveal">
+    <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4" style="letter-spacing:-0.02em;">Siap Buat Dokumen<br>Profesional Anda?</h2>
+    <p style="color:rgba(255,255,255,0.7);font-size:1.05rem;margin-bottom:2.5rem;">Gratis sepenuhnya. Tidak perlu daftar akun. Mulai sekarang.</p>
+    <div class="flex flex-wrap gap-4 justify-center">
+      <a href="pages/cv-builder.html" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;padding:14px 32px;border-radius:8px;text-decoration:none;font-size:0.95rem;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 4px 24px rgba(0,0,0,0.15);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 32px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 24px rgba(0,0,0,0.15)'">
+        Buat CV Gratis →
+      </a>
+      <a href="pages/absen-builder.html" style="display:inline-flex;align-items:center;gap:8px;background:transparent;color:#fff;font-family:'Syne',sans-serif;font-weight:600;padding:14px 32px;border-radius:8px;text-decoration:none;font-size:0.95rem;border:1.5px solid rgba(255,255,255,0.4);transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(255,255,255,0.8)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.4)'">
+        Buat Absensi
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ FOOTER ═════ -->
+<footer style="background:var(--ink);color:var(--paper);padding:3rem 0 2rem;">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="grid md:grid-cols-4 gap-10 mb-10">
+      <div class="md:col-span-2">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <div style="width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+              <rect x="2" y="2" width="14" height="3" rx="1" fill="#fff"/>
+              <rect x="2" y="7.5" width="9" height="2.5" rx="1" fill="rgba(255,255,255,0.7)"/>
+              <rect x="2" y="12" width="11" height="2.5" rx="1" fill="rgba(255,255,255,0.4)"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold" style="font-family:'Syne',sans-serif;font-size:1.1rem;">DocuForge</span>
+        </div>
+        <p style="font-size:0.88rem;opacity:0.45;line-height:1.75;max-width:280px;">Platform pembuatan dokumen kerja profesional untuk masyarakat Indonesia. Cepat, mudah, terjangkau.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;opacity:0.35;margin-bottom:1rem;">Tools</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;opacity:0.55;">
+          <a href="pages/cv-builder.html" style="color:inherit;text-decoration:none;opacity:0.7;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">CV Builder</a>
+          <a href="pages/absen-builder.html" style="color:inherit;text-decoration:none;opacity:0.7;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">Absen Builder</a>
+          <a href="pages/pricing.html" style="color:inherit;text-decoration:none;opacity:0.7;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">Harga</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;opacity:0.35;margin-bottom:1rem;">Kontak</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;opacity:0.55;">
+          <span>📧 hello@docuforge.id</span>
+          <span>📱 Instagram: @docuforge</span>
+          <span>🇮🇩 Made in Indonesia</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(245,242,235,0.08);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:0.3;flex-wrap:wrap;gap:8px;">
+      <span>© 2025 DocuForge. All rights reserved.</span>
+      <span>Dibuat dengan ♥ di Indonesia</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  function toggleMenu() {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('open');
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Navbar background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) {
+      nav.style.boxShadow = '0 2px 24px rgba(15,14,12,0.08)';
+    } else {
+      nav.style.boxShadow = 'none';
+    }
+  });
+
+  // Pulse animation for hero badge dot
+  const style = document.createElement('style');
+  style.textContent = `@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }`;
+  document.head.appendChild(style);
+</script>
+
+</body>
+</html>

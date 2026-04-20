@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Builder — DocuForge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --ink: #0f0e0c;
+      --paper: #f5f2eb;
+      --cream: #ede9df;
+      --accent: #d4541a;
+      --accent-light: #f0795a;
+      --teal: #1a6b5e;
+      --border: rgba(15,14,12,0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    h1,h2,h3,.font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── Navbar ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(245,242,235,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink); }
+    .nav-logo-box { width:28px;height:28px;background:var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center; }
+
+    /* ── Layout ── */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 0;
+      height: calc(100vh - 56px);
+    }
+
+    /* ── Left Panel (Form) ── */
+    .form-panel {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      background: var(--paper);
+    }
+    .form-panel::-webkit-scrollbar { width: 4px; }
+    .form-panel::-webkit-scrollbar-track { background: transparent; }
+    .form-panel::-webkit-scrollbar-thumb { background: rgba(15,14,12,0.15); border-radius: 2px; }
+
+    .form-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0;
+      background: rgba(245,242,235,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 2px;
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 3px;
+      margin-top: 0.75rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(15,14,12,0.45);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15,14,12,0.08);
+    }
+
+    .tab-content { display: none; padding: 1.25rem 1.5rem; }
+    .tab-content.active { display: block; }
+
+    /* ── Form Elements ── */
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(15,14,12,0.45);
+      margin-bottom: 5px;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(212,84,26,0.1);
+    }
+    .form-textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ── Repeater (Pengalaman, Pendidikan, dll) ── */
+    .repeater-item {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+    }
+    .repeater-item-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .repeater-title { font-size: 12px; font-weight: 600; color: var(--accent); }
+    .btn-remove {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(212,84,26,0.1);
+      color: var(--accent);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; line-height: 1;
+      transition: background 0.15s;
+    }
+    .btn-remove:hover { background: rgba(212,84,26,0.2); }
+    .btn-add {
+      width: 100%;
+      padding: 8px;
+      border: 1.5px dashed rgba(212,84,26,0.35);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+    .btn-add:hover { background: rgba(212,84,26,0.05); border-color: var(--accent); }
+
+    /* ── Skill tags ── */
+    .skill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .skill-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(212,84,26,0.08);
+      color: var(--accent);
+      font-size: 12px; font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .skill-tag button { background:none; border:none; cursor:pointer; color:inherit; font-size:13px; line-height:1; padding:0; }
+    .skill-input-row { display:flex; gap:6px; }
+    .skill-input-row input { flex:1; }
+    .btn-skill-add {
+      padding: 9px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── Right Panel (Preview) ── */
+    .preview-panel {
+      background: #e8e5de;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-toolbar {
+      padding: 0.875rem 1.5rem;
+      border-bottom: 1px solid rgba(15,14,12,0.08);
+      background: rgba(245,242,235,0.95);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .preview-label { font-size: 12px; font-weight: 600; letter-spacing:0.06em; text-transform:uppercase; opacity:0.4; }
+
+    .template-switcher { display:flex; gap:4px; }
+    .tpl-btn {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-size: 12px;
+      display: flex; align-items:center; justify-content:center;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .tpl-btn.active { border-color: var(--accent); background: rgba(212,84,26,0.06); }
+
+    /* Download Button */
+    .btn-download {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-download:hover { background: #2a2820; transform: translateY(-1px); }
+
+    /* Modal Freemium */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15,14,12,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 2.25rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(15,14,12,0.25);
+    }
+    .modal-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .modal-desc { font-size: 0.9rem; opacity: 0.6; line-height: 1.7; margin-bottom: 1.5rem; }
+    .modal-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    .modal-price-sub { font-size: 12px; opacity: 0.45; margin-bottom: 1.5rem; }
+    .btn-pay {
+      display: block; width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      border: none; border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+    .btn-pay:hover { background: #c04415; }
+    .btn-modal-close {
+      display: block; width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: rgba(15,14,12,0.45);
+      font-size: 13px;
+      border: none; cursor: pointer;
+      margin-top: 10px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ══════════════════════════════════════
+       CV PREVIEW STYLES
+    ══════════════════════════════════════ */
+    .cv-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      margin: 1.5rem auto;
+      box-shadow: 0 8px 40px rgba(15,14,12,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Template 1: Modern */
+    .cv-t1 { font-family: 'DM Sans', sans-serif; }
+    .cv-t1 .cv-head {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 32px 36px 28px;
+    }
+    .cv-t1 .cv-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px; font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+    .cv-t1 .cv-role {
+      font-size: 13px; opacity: 0.55;
+      margin-top: 4px; letter-spacing: 0.04em;
+    }
+    .cv-t1 .cv-contacts {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      margin-top: 16px;
+    }
+    .cv-t1 .cv-contact-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; opacity: 0.65;
+    }
+    .cv-t1 .cv-body { display: grid; grid-template-columns: 1fr 2fr; }
+    .cv-t1 .cv-sidebar {
+      background: #1a1916;
+      padding: 28px 24px;
+      color: var(--paper);
+    }
+    .cv-t1 .cv-main { padding: 28px 28px; }
+    .cv-t1 .cv-section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid rgba(212,84,26,0.25);
+    }
+    .cv-t1 .cv-section { margin-bottom: 22px; }
+    .cv-t1 .cv-sidebar .cv-section-title { color: var(--accent-light); border-color: rgba(240,121,90,0.25); }
+    .cv-t1 .skill-pill {
+      display: inline-block;
+      background: rgba(212,84,26,0.15);
+      color: var(--accent-light);
+      font-size: 10px; font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin: 2px;
+    }
+    .cv-t1 .exp-item { margin-bottom: 14px; }
+    .cv-t1 .exp-company { font-weight: 600; font-size: 13px; }
+    .cv-t1 .exp-role { font-size: 11px; color: var(--accent); font-weight: 500; margin-top: 1px; }
+    .cv-t1 .exp-period { font-size: 10px; opacity: 0.45; margin-top: 2px; }
+    .cv-t1 .exp-desc { font-size: 11px; opacity: 0.65; line-height: 1.6; margin-top: 4px; }
+    .cv-t1 .edu-item { margin-bottom: 12px; }
+    .cv-t1 .edu-school { font-weight: 600; font-size: 12px; }
+    .cv-t1 .edu-jurusan { font-size: 11px; opacity: 0.65; margin-top: 1px; }
+    .cv-t1 .edu-period { font-size: 10px; opacity: 0.4; margin-top: 2px; }
+    .cv-t1 .sidebar-text { font-size: 11px; opacity: 0.6; line-height: 1.7; }
+    .cv-t1 .sidebar-item { font-size: 11px; opacity: 0.65; margin-bottom: 6px; display:flex; align-items:flex-start; gap:6px; }
+
+    /* Template 2: Classic */
+    .cv-t2 { font-family: 'DM Sans', sans-serif; }
+    .cv-t2 .cv-head {
+      padding: 32px 40px 24px;
+      border-bottom: 3px solid var(--accent);
+      text-align: center;
+    }
+    .cv-t2 .cv-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px; font-weight: 800;
+      letter-spacing: -0.01em; color: var(--ink);
+    }
+    .cv-t2 .cv-role { font-size: 13px; color: var(--accent); margin-top: 4px; font-weight: 500; }
+    .cv-t2 .cv-contacts {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 16px; margin-top: 12px;
+    }
+    .cv-t2 .cv-contact-item { font-size: 11px; opacity: 0.6; display:flex; align-items:center; gap:4px; }
+    .cv-t2 .cv-body { padding: 28px 40px; display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+    .cv-t2 .cv-section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .cv-t2 .cv-section { margin-bottom: 20px; }
+    .cv-t2 .exp-item { margin-bottom: 12px; }
+    .cv-t2 .exp-company { font-weight: 600; font-size: 12px; }
+    .cv-t2 .exp-role { font-size: 11px; color: var(--accent); margin-top: 1px; }
+    .cv-t2 .exp-period { font-size: 10px; opacity: 0.4; margin-top: 1px; }
+    .cv-t2 .exp-desc { font-size: 10.5px; opacity: 0.65; line-height: 1.6; margin-top: 3px; }
+    .cv-t2 .skill-bar { margin-bottom: 7px; }
+    .cv-t2 .skill-bar-label { font-size: 11px; margin-bottom: 3px; }
+    .cv-t2 .skill-bar-track { height:4px; background:var(--cream); border-radius:2px; }
+    .cv-t2 .skill-bar-fill { height:4px; background:var(--accent); border-radius:2px; }
+    .cv-t2 .edu-item { margin-bottom: 10px; }
+    .cv-t2 .edu-school { font-weight: 600; font-size: 12px; }
+    .cv-t2 .edu-jurusan { font-size: 11px; opacity: 0.6; }
+    .cv-t2 .edu-period { font-size: 10px; opacity: 0.4; }
+    .cv-t2 .sidebar-text { font-size: 11px; opacity: 0.65; line-height: 1.7; }
+    .cv-t2 .skill-tag-small {
+      display:inline-block;
+      background: var(--cream);
+      font-size:10px; padding:2px 8px;
+      border-radius:999px; margin:2px;
+      color: var(--ink);
+    }
+
+    /* Watermark for free */
+    .cv-watermark {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%) rotate(-35deg);
+      font-family: 'Syne', sans-serif;
+      font-size: 64px;
+      font-weight: 800;
+      color: rgba(212,84,26,0.06);
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+      z-index: 10;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .builder-layout { grid-template-columns: 1fr; height: auto; }
+      .form-panel { height: auto; max-height: 60vh; }
+      .cv-paper { width: 95%; }
+      .cv-t1 .cv-body { grid-template-columns: 1fr; }
+      .cv-t2 .cv-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <a href="../index.html" class="nav-logo">
+    <div class="nav-logo-box">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="2" width="14" height="3" rx="1" fill="#f5f2eb"/>
+        <rect x="2" y="7.5" width="9" height="2.5" rx="1" fill="#f0795a"/>
+        <rect x="2" y="12" width="11" height="2.5" rx="1" fill="rgba(245,242,235,0.4)"/>
+      </svg>
+    </div>
+    <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;">DocuForge</span>
+  </a>
+
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="font-size:12px;opacity:0.4;font-weight:500;">CV Builder</span>
+    <div style="width:1px;height:16px;background:var(--border);"></div>
+    <button class="btn-download" onclick="showDownloadModal()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download PDF
+    </button>
+  </div>
+</nav>
+
+<!-- Builder Layout -->
+<div class="builder-layout">
+
+  <!-- ═══════════ LEFT: FORM PANEL ═══════════ -->
+  <div class="form-panel">
+    <div class="form-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;">Isi Data CV</h2>
+        <span style="font-size:11px;color:var(--accent);font-weight:500;" id="completion-pct">0% selesai</span>
+      </div>
+      <!-- Progress bar -->
+      <div style="height:3px;background:var(--cream);border-radius:2px;margin-top:8px;overflow:hidden;">
+        <div id="progress-bar" style="height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width 0.4s ease;"></div>
+      </div>
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('profil')">👤 Profil</button>
+        <button class="tab-btn" onclick="switchTab('pengalaman')">💼 Kerja</button>
+        <button class="tab-btn" onclick="switchTab('pendidikan')">🎓 Pendidikan</button>
+        <button class="tab-btn" onclick="switchTab('keahlian')">⚡ Keahlian</button>
+      </div>
+    </div>
+
+    <!-- TAB: PROFIL -->
+    <div class="tab-content active" id="tab-profil">
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap *</label>
+        <input class="form-input" type="text" id="nama" placeholder="Contoh: Rizky Pratama" oninput="updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Posisi / Jabatan *</label>
+        <input class="form-input" type="text" id="posisi" placeholder="Contoh: Frontend Developer" oninput="updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tentang Saya</label>
+        <textarea class="form-textarea" id="tentang" placeholder="Ceritakan diri Anda secara singkat, pengalaman utama, dan tujuan karir..." oninput="updateCV()"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-input" type="email" id="email" placeholder="email@gmail.com" oninput="updateCV()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Telepon</label>
+          <input class="form-input" type="tel" id="telepon" placeholder="08xx-xxxx-xxxx" oninput="updateCV()" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Kota</label>
+          <input class="form-input" type="text" id="kota" placeholder="Jakarta" oninput="updateCV()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">LinkedIn</label>
+          <input class="form-input" type="text" id="linkedin" placeholder="linkedin.com/in/nama" oninput="updateCV()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Website / Portfolio</label>
+        <input class="form-input" type="text" id="website" placeholder="portfolio.com" oninput="updateCV()" />
+      </div>
+    </div>
+
+    <!-- TAB: PENGALAMAN KERJA -->
+    <div class="tab-content" id="tab-pengalaman">
+      <div id="exp-list"></div>
+      <button class="btn-add" onclick="addExperience()">+ Tambah Pengalaman Kerja</button>
+    </div>
+
+    <!-- TAB: PENDIDIKAN -->
+    <div class="tab-content" id="tab-pendidikan">
+      <div id="edu-list"></div>
+      <button class="btn-add" onclick="addEducation()">+ Tambah Pendidikan</button>
+    </div>
+
+    <!-- TAB: KEAHLIAN -->
+    <div class="tab-content" id="tab-keahlian">
+      <div class="form-group">
+        <label class="form-label">Keahlian Teknis</label>
+        <div class="skill-list" id="skill-list"></div>
+        <div class="skill-input-row">
+          <input class="form-input" type="text" id="skill-input" placeholder="Tambah keahlian..." onkeydown="if(event.key==='Enter')addSkill()" />
+          <button class="btn-skill-add" onclick="addSkill()">+ Tambah</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:1.25rem;">
+        <label class="form-label">Bahasa</label>
+        <div class="skill-list" id="lang-list"></div>
+        <div class="skill-input-row">
+          <input class="form-input" type="text" id="lang-input" placeholder="Tambah bahasa..." onkeydown="if(event.key==='Enter')addLanguage()" />
+          <button class="btn-skill-add" onclick="addLanguage()">+ Tambah</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:1.25rem;">
+        <label class="form-label">Minat / Hobi</label>
+        <input class="form-input" type="text" id="hobi" placeholder="Membaca, Traveling, Photography..." oninput="updateCV()" />
+      </div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- ═══════════ RIGHT: PREVIEW PANEL ═══════════ -->
+  <div class="preview-panel">
+    <div class="preview-toolbar">
+      <span class="preview-label">Preview CV</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <!-- Template switcher -->
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;opacity:0.4;font-weight:500;">Template:</span>
+          <div class="template-switcher">
+            <button class="tpl-btn active" onclick="setTemplate(1)" title="Modern">M</button>
+            <button class="tpl-btn" onclick="setTemplate(2)" title="Classic">C</button>
+          </div>
+        </div>
+        <button class="btn-download" onclick="showDownloadModal()">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- CV Preview -->
+    <div id="cv-preview-wrap" style="padding:0 1rem 2rem;">
+      <div id="cv-paper" class="cv-paper cv-t1">
+        <div class="cv-watermark">DOCUFORGE</div>
+        <!-- CV content injected by JS -->
+      </div>
+    </div>
+  </div>
+
+</div><!-- /builder-layout -->
+
+<!-- ═══════ MODAL FREEMIUM ═══════ -->
+<div class="modal-overlay" id="modal-download">
+  <div class="modal-box">
+    <div class="modal-icon">📄</div>
+    <div class="modal-title">Download CV Anda</div>
+    <div class="modal-desc">CV Anda sudah siap! Download versi premium untuk mendapatkan PDF berkualitas tinggi tanpa watermark.</div>
+    <div class="modal-price">Rp 5.000</div>
+    <div class="modal-price-sub">Bayar sekali, download selamanya</div>
+
+    <div style="background:var(--cream);border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;text-align:left;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--teal);font-weight:600;">✓</span> PDF kualitas tinggi (300 dpi)
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--teal);font-weight:600;">✓</span> Tanpa watermark DocuForge
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <span style="color:var(--teal);font-weight:600;">✓</span> Format ATS-friendly
+      </div>
+    </div>
+
+    <button class="btn-pay" onclick="processPayment()">💳 Bayar & Download — Rp 5.000</button>
+    <button class="btn-modal-close" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let state = {
+  nama: '', posisi: '', tentang: '',
+  email: '', telepon: '', kota: '', linkedin: '', website: '',
+  pengalaman: [],
+  pendidikan: [],
+  skills: [],
+  languages: [],
+  hobi: '',
+  template: 1
+};
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// TEMPLATE
+// ══════════════════════════════════════════
+function setTemplate(n) {
+  state.template = n;
+  document.querySelectorAll('.tpl-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i + 1 === n);
+  });
+  renderCV();
+}
+
+// ══════════════════════════════════════════
+// PENGALAMAN KERJA — Repeater
+// ══════════════════════════════════════════
+function addExperience() {
+  state.pengalaman.push({ perusahaan: '', jabatan: '', periode: '', deskripsi: '' });
+  renderExpList();
+  updateCV();
+}
+function removeExperience(i) {
+  state.pengalaman.splice(i, 1);
+  renderExpList();
+  updateCV();
+}
+function renderExpList() {
+  const container = document.getElementById('exp-list');
+  container.innerHTML = state.pengalaman.map((exp, i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-title">Pengalaman ${i + 1}</span>
+        <button class="btn-remove" onclick="removeExperience(${i})">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Perusahaan</label>
+        <input class="form-input" value="${exp.perusahaan}" placeholder="PT. Nama Perusahaan" oninput="state.pengalaman[${i}].perusahaan=this.value;updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jabatan / Posisi</label>
+        <input class="form-input" value="${exp.jabatan}" placeholder="Frontend Developer" oninput="state.pengalaman[${i}].jabatan=this.value;updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Periode</label>
+        <input class="form-input" value="${exp.periode}" placeholder="Jan 2021 – Sekarang" oninput="state.pengalaman[${i}].periode=this.value;updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi Pekerjaan</label>
+        <textarea class="form-textarea" placeholder="Jelaskan tanggung jawab dan pencapaian Anda..." oninput="state.pengalaman[${i}].deskripsi=this.value;updateCV()">${exp.deskripsi}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// PENDIDIKAN — Repeater
+// ══════════════════════════════════════════
+function addEducation() {
+  state.pendidikan.push({ sekolah: '', jurusan: '', periode: '' });
+  renderEduList();
+  updateCV();
+}
+function removeEducation(i) {
+  state.pendidikan.splice(i, 1);
+  renderEduList();
+  updateCV();
+}
+function renderEduList() {
+  const container = document.getElementById('edu-list');
+  container.innerHTML = state.pendidikan.map((edu, i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-title">Pendidikan ${i + 1}</span>
+        <button class="btn-remove" onclick="removeEducation(${i})">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Sekolah / Universitas</label>
+        <input class="form-input" value="${edu.sekolah}" placeholder="Universitas Indonesia" oninput="state.pendidikan[${i}].sekolah=this.value;updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jurusan / Program Studi</label>
+        <input class="form-input" value="${edu.jurusan}" placeholder="Teknik Informatika" oninput="state.pendidikan[${i}].jurusan=this.value;updateCV()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tahun</label>
+        <input class="form-input" value="${edu.periode}" placeholder="2018 – 2022" oninput="state.pendidikan[${i}].periode=this.value;updateCV()" />
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// SKILLS
+// ══════════════════════════════════════════
+function addSkill() {
+  const input = document.getElementById('skill-input');
+  const val = input.value.trim();
+  if (!val) return;
+  state.skills.push(val);
+  input.value = '';
+  renderSkillList();
+  updateCV();
+}
+function removeSkill(i) {
+  state.skills.splice(i, 1);
+  renderSkillList();
+  updateCV();
+}
+function renderSkillList() {
+  document.getElementById('skill-list').innerHTML = state.skills.map((s, i) =>
+    `<span class="skill-tag">${s}<button onclick="removeSkill(${i})">×</button></span>`
+  ).join('');
+}
+
+function addLanguage() {
+  const input = document.getElementById('lang-input');
+  const val = input.value.trim();
+  if (!val) return;
+  state.languages.push(val);
+  input.value = '';
+  renderLangList();
+  updateCV();
+}
+function removeLanguage(i) {
+  state.languages.splice(i, 1);
+  renderLangList();
+  updateCV();
+}
+function renderLangList() {
+  document.getElementById('lang-list').innerHTML = state.languages.map((s, i) =>
+    `<span class="skill-tag" style="background:rgba(26,107,94,0.1);color:var(--teal);">${s}<button onclick="removeLanguage(${i})">×</button></span>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+// UPDATE STATE FROM INPUTS
+// ══════════════════════════════════════════
+function updateCV() {
+  state.nama     = document.getElementById('nama').value;
+  state.posisi   = document.getElementById('posisi').value;
+  state.tentang  = document.getElementById('tentang').value;
+  state.email    = document.getElementById('email').value;
+  state.telepon  = document.getElementById('telepon').value;
+  state.kota     = document.getElementById('kota').value;
+  state.linkedin = document.getElementById('linkedin').value;
+  state.website  = document.getElementById('website').value;
+  state.hobi     = document.getElementById('hobi').value;
+  updateProgress();
+  renderCV();
+}
+
+// ══════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════
+function updateProgress() {
+  let filled = 0, total = 5;
+  if (state.nama) filled++;
+  if (state.posisi) filled++;
+  if (state.email) filled++;
+  if (state.pengalaman.length > 0) filled++;
+  if (state.skills.length > 0) filled++;
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('completion-pct').textContent = pct + '% selesai';
+}
+
+// ══════════════════════════════════════════
+// RENDER CV PREVIEW
+// ══════════════════════════════════════════
+function renderCV() {
+  const paper = document.getElementById('cv-paper');
+  paper.className = 'cv-paper cv-t' + state.template;
+
+  if (state.template === 1) renderTemplate1(paper);
+  else renderTemplate2(paper);
+}
+
+function renderTemplate1(paper) {
+  const nama    = state.nama    || 'Nama Lengkap Anda';
+  const posisi  = state.posisi  || 'Posisi / Jabatan';
+  const email   = state.email   || 'email@gmail.com';
+  const telepon = state.telepon || '-';
+  const kota    = state.kota    || '-';
+  const linkedin= state.linkedin|| '';
+  const tentang = state.tentang || 'Tulis deskripsi singkat tentang diri Anda di tab Profil.';
+  const hobi    = state.hobi    || '-';
+
+  const contacts = [
+    email ? `<div class="cv-contact-item">📧 ${email}</div>` : '',
+    telepon !== '-' ? `<div class="cv-contact-item">📱 ${telepon}</div>` : '',
+    kota !== '-' ? `<div class="cv-contact-item">📍 ${kota}</div>` : '',
+    linkedin ? `<div class="cv-contact-item">🔗 ${linkedin}</div>` : '',
+  ].filter(Boolean).join('');
+
+  const expHTML = state.pengalaman.length === 0
+    ? '<div style="font-size:11px;opacity:0.3;font-style:italic;">Belum ada pengalaman ditambahkan</div>'
+    : state.pengalaman.map(e => `
+        <div class="exp-item">
+          <div class="exp-company">${e.perusahaan || 'Nama Perusahaan'}</div>
+          <div class="exp-role">${e.jabatan || 'Jabatan'}</div>
+          <div class="exp-period">${e.periode || 'Periode'}</div>
+          ${e.deskripsi ? `<div class="exp-desc">${e.deskripsi}</div>` : ''}
+        </div>`).join('');
+
+  const eduHTML = state.pendidikan.length === 0
+    ? '<div style="font-size:11px;opacity:0.3;font-style:italic;">Belum ada pendidikan ditambahkan</div>'
+    : state.pendidikan.map(e => `
+        <div class="edu-item">
+          <div class="edu-school">${e.sekolah || 'Nama Sekolah'}</div>
+          <div class="edu-jurusan">${e.jurusan || 'Jurusan'}</div>
+          <div class="edu-period">${e.periode || 'Tahun'}</div>
+        </div>`).join('');
+
+  const skillHTML = state.skills.length === 0
+    ? '<span style="font-size:11px;opacity:0.3;font-style:italic;">Belum ada keahlian</span>'
+    : state.skills.map(s => `<span class="skill-pill">${s}</span>`).join('');
+
+  const langHTML = state.languages.length === 0
+    ? '<div class="sidebar-text" style="opacity:0.3;font-style:italic;">Belum ada bahasa</div>'
+    : state.languages.map(l => `<div class="sidebar-item">• ${l}</div>`).join('');
+
+  paper.innerHTML = `
+    <div class="cv-watermark">DOCUFORGE</div>
+    <div class="cv-head">
+      <div class="cv-name">${nama}</div>
+      <div class="cv-role">${posisi}</div>
+      <div class="cv-contacts">${contacts}</div>
+    </div>
+    <div class="cv-body">
+      <div class="cv-sidebar">
+        <div class="cv-section">
+          <div class="cv-section-title">Tentang Saya</div>
+          <div class="sidebar-text">${tentang}</div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Keahlian</div>
+          <div>${skillHTML}</div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Bahasa</div>
+          ${langHTML}
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Minat</div>
+          <div class="sidebar-text">${hobi}</div>
+        </div>
+      </div>
+      <div class="cv-main">
+        <div class="cv-section">
+          <div class="cv-section-title">Pengalaman Kerja</div>
+          ${expHTML}
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Pendidikan</div>
+          ${eduHTML}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderTemplate2(paper) {
+  const nama    = state.nama    || 'Nama Lengkap Anda';
+  const posisi  = state.posisi  || 'Posisi / Jabatan';
+  const email   = state.email   || 'email@gmail.com';
+  const telepon = state.telepon || '';
+  const kota    = state.kota    || '';
+  const tentang = state.tentang || 'Tulis deskripsi singkat tentang diri Anda di tab Profil.';
+  const hobi    = state.hobi    || '-';
+
+  const contacts = [
+    email ? `<div class="cv-contact-item">📧 ${email}</div>` : '',
+    telepon ? `<div class="cv-contact-item">📱 ${telepon}</div>` : '',
+    kota ? `<div class="cv-contact-item">📍 ${kota}</div>` : '',
+  ].filter(Boolean).join('');
+
+  const expHTML = state.pengalaman.length === 0
+    ? '<div style="font-size:11px;opacity:0.3;font-style:italic;">Belum ada pengalaman ditambahkan</div>'
+    : state.pengalaman.map(e => `
+        <div class="exp-item">
+          <div class="exp-company">${e.perusahaan || 'Nama Perusahaan'}</div>
+          <div class="exp-role">${e.jabatan || 'Jabatan'}</div>
+          <div class="exp-period">${e.periode || 'Periode'}</div>
+          ${e.deskripsi ? `<div class="exp-desc">${e.deskripsi}</div>` : ''}
+        </div>`).join('');
+
+  const eduHTML = state.pendidikan.length === 0
+    ? '<div style="font-size:11px;opacity:0.3;font-style:italic;">Belum ada pendidikan</div>'
+    : state.pendidikan.map(e => `
+        <div class="edu-item">
+          <div class="edu-school">${e.sekolah || 'Nama Sekolah'}</div>
+          <div class="edu-jurusan">${e.jurusan || 'Jurusan'}</div>
+          <div class="edu-period">${e.periode || 'Tahun'}</div>
+        </div>`).join('');
+
+  const skillHTML = state.skills.length === 0
+    ? '<span style="font-size:11px;opacity:0.3;font-style:italic;">Belum ada keahlian</span>'
+    : state.skills.map(s => `<span class="skill-tag-small">${s}</span>`).join('');
+
+  const langHTML = state.languages.map(l => `<span class="skill-tag-small" style="background:rgba(26,107,94,0.08);color:var(--teal);">${l}</span>`).join('') || '<span style="font-size:11px;opacity:0.3;font-style:italic;">-</span>';
+
+  paper.innerHTML = `
+    <div class="cv-watermark">DOCUFORGE</div>
+    <div class="cv-head">
+      <div class="cv-name">${nama}</div>
+      <div class="cv-role">${posisi}</div>
+      <div class="cv-contacts">${contacts}</div>
+    </div>
+    <div class="cv-body">
+      <div>
+        <div class="cv-section">
+          <div class="cv-section-title">Pengalaman Kerja</div>
+          ${expHTML}
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Pendidikan</div>
+          ${eduHTML}
+        </div>
+      </div>
+      <div>
+        <div class="cv-section">
+          <div class="cv-section-title">Tentang Saya</div>
+          <div class="sidebar-text">${tentang}</div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Keahlian</div>
+          <div>${skillHTML}</div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Bahasa</div>
+          <div>${langHTML}</div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-section-title">Minat / Hobi</div>
+          <div class="sidebar-text">${hobi}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+// MODAL & DOWNLOAD
+// ══════════════════════════════════════════
+function showDownloadModal() {
+  document.getElementById('modal-download').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal-download').classList.remove('show');
+}
+
+// Klik di luar modal untuk tutup
+document.getElementById('modal-download').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function processPayment() {
+  // TODO: Integrasi Tripay / Midtrans di Fase 3
+  alert('🚧 Sistem pembayaran akan segera aktif!\n\nUntuk saat ini, fitur ini masih dalam pengembangan.\nSilakan hubungi kami di: hello@docuforge.id');
+  closeModal();
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+// Tambah contoh data awal agar langsung terlihat
+window.addEventListener('DOMContentLoaded', () => {
+  // Isi contoh data
+  document.getElementById('nama').value     = 'Sapari Co';
+  document.getElementById('posisi').value   = 'Freelancer';
+  document.getElementById('email').value    = 'saparicom@gmail.com';
+  document.getElementById('telepon').value  = '08817464144';
+  document.getElementById('kota').value     = 'DKI Jakarta';
+  document.getElementById('linkedin').value = 'linkedin.com/in/sapari';
+  document.getElementById('tentang').value  = 'Freelancer berpengalaman dengan keahlian dalam mengelola berbagai proyek. Memiliki dedikasi tinggi dalam menyelesaikan pekerjaan dengan hasil terbaik dan tepat waktu.';
+
+  state.pengalaman = [
+    { perusahaan: 'PT. Wanipiro', jabatan: 'Staff Umum', periode: '2020 – Sekarang', deskripsi: 'Menangani administrasi dan operasional harian perusahaan dengan baik.' },
+    { perusahaan: 'Freelance Projects', jabatan: 'Freelancer', periode: '2018 – 2020', deskripsi: 'Menangani berbagai proyek dari klien dengan hasil memuaskan.' }
+  ];
+  state.pendidikan = [
+    { sekolah: 'SMK Jakarta', jurusan: 'Administrasi Perkantoran', periode: '2014 – 2017' }
+  ];
+  state.skills = ['Microsoft Office', 'Administrasi', 'Manajemen Waktu', 'Komunikasi', 'Problem Solving'];
+  state.languages = ['Bahasa Indonesia (Native)', 'English (Basic)'];
+  document.getElementById('hobi').value = 'Membaca, Traveling, Fotografi';
+
+  renderExpList();
+  renderEduList();
+  renderSkillList();
+  renderLangList();
+  updateCV();
+});
+</script>
+</body>
+</html>

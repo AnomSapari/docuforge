@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absen Builder — DocuForge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink: #0f0e0c;
+      --paper: #f5f2eb;
+      --cream: #ede9df;
+      --teal: #1a6b5e;
+      --teal-light: #2a8f7e;
+      --border: rgba(15,14,12,0.1);
+      --green: #28a745;
+      --red: #dc3545;
+      --yellow: #ffc107;
+      --blue: #007bff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    h1,h2,h3,.font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── Navbar ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(245,242,235,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink); }
+    .nav-logo-box { width:28px;height:28px;background:var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center; }
+
+    /* ── Layout ── */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 0;
+      height: calc(100vh - 56px);
+    }
+
+    /* ── Left Panel (Form) ── */
+    .form-panel {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      background: var(--paper);
+    }
+    .form-panel::-webkit-scrollbar { width: 4px; }
+    .form-panel::-webkit-scrollbar-track { background: transparent; }
+    .form-panel::-webkit-scrollbar-thumb { background: rgba(15,14,12,0.15); border-radius: 2px; }
+
+    .form-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0;
+      background: rgba(245,242,235,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .form-content { padding: 1.25rem 1.5rem; }
+
+    /* ── Form Elements ── */
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(15,14,12,0.45);
+      margin-bottom: 5px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(26,107,94,0.1);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ── Info Cards ── */
+    .info-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .info-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.875rem;
+      text-align: center;
+    }
+    .info-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .info-label {
+      font-size: 10px;
+      opacity: 0.5;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .card-hadir { border-left: 3px solid var(--green); }
+    .card-hadir .info-num { color: var(--green); }
+    .card-izin { border-left: 3px solid var(--yellow); }
+    .card-izin .info-num { color: #d39e00; }
+    .card-sakit { border-left: 3px solid var(--blue); }
+    .card-sakit .info-num { color: var(--blue); }
+    .card-alpha { border-left: 3px solid var(--red); }
+    .card-alpha .info-num { color: var(--red); }
+
+    /* ── Employee List (Repeater) ── */
+    .emp-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .emp-info { font-size: 13px; }
+    .emp-name { font-weight: 600; margin-bottom: 2px; }
+    .emp-status {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .status-hadir { background: rgba(40,167,69,0.12); color: var(--green); }
+    .status-izin { background: rgba(255,193,7,0.15); color: #d39e00; }
+    .status-sakit { background: rgba(0,123,255,0.12); color: var(--blue); }
+    .status-alpha { background: rgba(220,53,69,0.12); color: var(--red); }
+    .btn-remove {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(220,53,69,0.1);
+      color: var(--red);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; line-height: 1;
+      transition: background 0.15s;
+    }
+    .btn-remove:hover { background: rgba(220,53,69,0.2); }
+
+    .btn-add {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed rgba(26,107,94,0.35);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--teal);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+    .btn-add:hover { background: rgba(26,107,94,0.05); border-color: var(--teal); }
+
+    /* ── Right Panel (Preview) ── */
+    .preview-panel {
+      background: #e8e5de;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-toolbar {
+      padding: 0.875rem 1.5rem;
+      border-bottom: 1px solid rgba(15,14,12,0.08);
+      background: rgba(245,242,235,0.95);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .preview-label { font-size: 12px; font-weight: 600; letter-spacing:0.06em; text-transform:uppercase; opacity:0.4; }
+
+    /* Download Button */
+    .btn-download {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-download:hover { background: #2a2820; transform: translateY(-1px); }
+
+    /* Modal Freemium */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15,14,12,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 2.25rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(15,14,12,0.25);
+    }
+    .modal-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .modal-desc { font-size: 0.9rem; opacity: 0.6; line-height: 1.7; margin-bottom: 1.5rem; }
+    .modal-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 0.25rem;
+    }
+    .modal-price-sub { font-size: 12px; opacity: 0.45; margin-bottom: 1.5rem; }
+    .btn-pay {
+      display: block; width: 100%;
+      padding: 14px;
+      background: var(--teal);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      border: none; border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+    .btn-pay:hover { background: #155749; }
+    .btn-modal-close {
+      display: block; width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: rgba(15,14,12,0.45);
+      font-size: 13px;
+      border: none; cursor: pointer;
+      margin-top: 10px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ══════════════════════════════════════
+       ABSEN TABLE PREVIEW STYLES
+    ══════════════════════════════════════ */
+    .absen-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      margin: 1.5rem auto;
+      box-shadow: 0 8px 40px rgba(15,14,12,0.15);
+      border-radius: 2px;
+      padding: 32px 40px;
+      position: relative;
+    }
+
+    .absen-header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--teal);
+      margin-bottom: 24px;
+    }
+    .absen-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .absen-subtitle {
+      font-size: 12px;
+      opacity: 0.5;
+    }
+    .absen-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 20px;
+      opacity: 0.6;
+    }
+
+    /* Table */
+    .absen-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 24px;
+    }
+    .absen-table th {
+      background: var(--teal);
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 8px;
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .absen-table th:first-child { border-top-left-radius: 6px; }
+    .absen-table th:last-child { border-top-right-radius: 6px; }
+    .absen-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .absen-table tr:hover td { background: rgba(26,107,94,0.02); }
+    .absen-table tbody tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .badge-hadir { background: rgba(40,167,69,0.12); color: var(--green); }
+    .badge-izin { background: rgba(255,193,7,0.15); color: #d39e00; }
+    .badge-sakit { background: rgba(0,123,255,0.12); color: var(--blue); }
+    .badge-alpha { background: rgba(220,53,69,0.12); color: var(--red); }
+
+    /* Summary */
+    .absen-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 20px;
+      background: var(--cream);
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+    .summary-item { text-align: center; }
+    .summary-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .summary-label {
+      font-size: 10px;
+      opacity: 0.5;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .sum-hadir .summary-num { color: var(--green); }
+    .sum-izin .summary-num { color: #d39e00; }
+    .sum-sakit .summary-num { color: var(--blue); }
+    .sum-alpha .summary-num { color: var(--red); }
+
+    /* Watermark */
+    .absen-watermark {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%) rotate(-35deg);
+      font-family: 'Syne', sans-serif;
+      font-size: 64px;
+      font-weight: 800;
+      color: rgba(26,107,94,0.04);
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+      z-index: 1;
+    }
+
+    /* Signature area */
+    .signature-area {
+      margin-top: 36px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .signature-box {
+      text-align: center;
+      font-size: 11px;
+    }
+    .sig-label { margin-bottom: 48px; opacity: 0.6; }
+    .sig-name {
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      display: inline-block;
+      min-width: 180px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .builder-layout { grid-template-columns: 1fr; height: auto; }
+      .form-panel { height: auto; max-height: 60vh; }
+      .absen-paper { width: 95%; }
+      .absen-summary { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <a href="../index.html" class="nav-logo">
+    <div class="nav-logo-box">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="2" width="14" height="3" rx="1" fill="#f5f2eb"/>
+        <rect x="2" y="7.5" width="9" height="2.5" rx="1" fill="#2a8f7e"/>
+        <rect x="2" y="12" width="11" height="2.5" rx="1" fill="rgba(245,242,235,0.4)"/>
+      </svg>
+    </div>
+    <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;">DocuForge</span>
+  </a>
+
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="font-size:12px;opacity:0.4;font-weight:500;">Absen Builder</span>
+    <div style="width:1px;height:16px;background:var(--border);"></div>
+    <button class="btn-download" onclick="showDownloadModal()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download PDF
+    </button>
+  </div>
+</nav>
+
+<!-- Builder Layout -->
+<div class="builder-layout">
+
+  <!-- ═══════════ LEFT: FORM PANEL ═══════════ -->
+  <div class="form-panel">
+    <div class="form-header">
+      <h2 style="font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;">Data Absensi</h2>
+      <p style="font-size:11px;opacity:0.5;margin-top:3px;">Kelola absensi karyawan dengan mudah</p>
+    </div>
+
+    <div class="form-content">
+      <!-- Info Meta -->
+      <div class="form-group">
+        <label class="form-label">Judul / Nama Perusahaan *</label>
+        <input class="form-input" type="text" id="company-name" placeholder="PT. Nama Perusahaan" value="PT. Wanipiro" oninput="updateAbsen()" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Periode *</label>
+          <input class="form-input" type="text" id="period" placeholder="Januari 2025" value="Januari 2025" oninput="updateAbsen()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Cetak</label>
+          <input class="form-input" type="date" id="print-date" oninput="updateAbsen()" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Divisi / Departemen</label>
+        <input class="form-input" type="text" id="department" placeholder="HRD, Engineering, Sales..." value="Warehouse" oninput="updateAbsen()" />
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0;" />
+
+      <!-- Rekap Stats -->
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;opacity:0.4;margin-bottom:10px;">Rekap Kehadiran</div>
+      <div class="info-cards">
+        <div class="info-card card-hadir">
+          <div class="info-num" id="stat-hadir">0</div>
+          <div class="info-label">Hadir</div>
+        </div>
+        <div class="info-card card-izin">
+          <div class="info-num" id="stat-izin">0</div>
+          <div class="info-label">Izin</div>
+        </div>
+        <div class="info-card card-sakit">
+          <div class="info-num" id="stat-sakit">0</div>
+          <div class="info-label">Sakit</div>
+        </div>
+        <div class="info-card card-alpha">
+          <div class="info-num" id="stat-alpha">0</div>
+          <div class="info-label">Alpha</div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0;" />
+
+      <!-- Employee List -->
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;opacity:0.4;margin-bottom:10px;">Daftar Karyawan</div>
+      <div id="emp-list"></div>
+      <button class="btn-add" onclick="openAddModal()">+ Tambah Karyawan</button>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- ═══════════ RIGHT: PREVIEW PANEL ═══════════ -->
+  <div class="preview-panel">
+    <div class="preview-toolbar">
+      <span class="preview-label">Preview Absensi</span>
+      <button class="btn-download" onclick="showDownloadModal()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download PDF
+      </button>
+    </div>
+
+    <!-- Absen Preview -->
+    <div id="absen-preview-wrap" style="padding:0 1rem 2rem;">
+      <div id="absen-paper" class="absen-paper">
+        <div class="absen-watermark">DOCUFORGE</div>
+        <!-- Content injected by JS -->
+      </div>
+    </div>
+  </div>
+
+</div><!-- /builder-layout -->
+
+<!-- ═══════ MODAL ADD EMPLOYEE ═══════ -->
+<div class="modal-overlay" id="modal-add-emp">
+  <div class="modal-box">
+    <div class="modal-icon">👤</div>
+    <div class="modal-title">Tambah Karyawan</div>
+    <div class="modal-desc">Isi data karyawan dan status kehadiran</div>
+
+    <div style="text-align:left;margin-bottom:1.5rem;">
+      <div class="form-group">
+        <label class="form-label">Nama Karyawan *</label>
+        <input class="form-input" type="text" id="emp-name" placeholder="Ahmad Subarkah" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal</label>
+        <input class="form-input" type="date" id="emp-date" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Jam Masuk</label>
+          <input class="form-input" type="time" id="emp-time-in" value="08:00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jam Keluar</label>
+          <input class="form-input" type="time" id="emp-time-out" value="17:00" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status Kehadiran *</label>
+        <select class="form-select" id="emp-status">
+          <option value="Hadir">✓ Hadir</option>
+          <option value="Izin">⚠ Izin</option>
+          <option value="Sakit">🏥 Sakit</option>
+          <option value="Alpha">✗ Alpha</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Keterangan</label>
+        <input class="form-input" type="text" id="emp-notes" placeholder="Opsional..." />
+      </div>
+    </div>
+
+    <button class="btn-pay" onclick="addEmployee()">Tambah Karyawan</button>
+    <button class="btn-modal-close" onclick="closeAddModal()">Batal</button>
+  </div>
+</div>
+
+<!-- ═══════ MODAL DOWNLOAD ═══════ -->
+<div class="modal-overlay" id="modal-download">
+  <div class="modal-box">
+    <div class="modal-icon">📋</div>
+    <div class="modal-title">Download Absensi</div>
+    <div class="modal-desc">Absensi Anda sudah siap! Download versi premium untuk mendapatkan PDF berkualitas tinggi tanpa watermark.</div>
+    <div class="modal-price">Rp 5.000</div>
+    <div class="modal-price-sub">Bayar sekali, download selamanya</div>
+
+    <div style="background:var(--cream);border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;text-align:left;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--teal);font-weight:600;">✓</span> PDF kualitas tinggi (300 dpi)
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--teal);font-weight:600;">✓</span> Tanpa watermark DocuForge
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <span style="color:var(--teal);font-weight:600;">✓</span> Format siap cetak & arsip
+      </div>
+    </div>
+
+    <button class="btn-pay" onclick="processPayment()">💳 Bayar & Download — Rp 5.000</button>
+    <button class="btn-modal-close" onclick="closeDownloadModal()">Tutup</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let state = {
+  companyName: 'PT. Wanipiro',
+  period: 'Januari 2025',
+  printDate: '',
+  department: 'Warehouse',
+  employees: []
+};
+
+// ══════════════════════════════════════════
+// EMPLOYEES
+// ══════════════════════════════════════════
+function openAddModal() {
+  document.getElementById('modal-add-emp').classList.add('show');
+  // Set tanggal hari ini
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('emp-date').value = today;
+}
+function closeAddModal() {
+  document.getElementById('modal-add-emp').classList.remove('show');
+  // Clear form
+  document.getElementById('emp-name').value = '';
+  document.getElementById('emp-notes').value = '';
+}
+
+function addEmployee() {
+  const name = document.getElementById('emp-name').value.trim();
+  const date = document.getElementById('emp-date').value;
+  const timeIn = document.getElementById('emp-time-in').value;
+  const timeOut = document.getElementById('emp-time-out').value;
+  const status = document.getElementById('emp-status').value;
+  const notes = document.getElementById('emp-notes').value.trim();
+
+  if (!name) {
+    alert('Nama karyawan wajib diisi!');
+    return;
+  }
+
+  state.employees.push({ name, date, timeIn, timeOut, status, notes });
+  closeAddModal();
+  renderEmpList();
+  updateAbsen();
+}
+
+function removeEmployee(i) {
+  if (confirm('Hapus karyawan ini?')) {
+    state.employees.splice(i, 1);
+    renderEmpList();
+    updateAbsen();
+  }
+}
+
+function renderEmpList() {
+  const container = document.getElementById('emp-list');
+  if (state.employees.length === 0) {
+    container.innerHTML = '<div style="text-align:center;font-size:12px;opacity:0.3;padding:1rem;font-style:italic;">Belum ada karyawan ditambahkan</div>';
+    return;
+  }
+
+  container.innerHTML = state.employees.map((emp, i) => {
+    const statusClass = emp.status === 'Hadir' ? 'status-hadir' :
+                        emp.status === 'Izin' ? 'status-izin' :
+                        emp.status === 'Sakit' ? 'status-sakit' : 'status-alpha';
+    return `
+      <div class="emp-item">
+        <div class="emp-info">
+          <div class="emp-name">${emp.name}</div>
+          <span class="emp-status ${statusClass}">${emp.status}</span>
+        </div>
+        <button class="btn-remove" onclick="removeEmployee(${i})">×</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// UPDATE STATE FROM INPUTS
+// ══════════════════════════════════════════
+function updateAbsen() {
+  state.companyName = document.getElementById('company-name').value;
+  state.period = document.getElementById('period').value;
+  state.printDate = document.getElementById('print-date').value;
+  state.department = document.getElementById('department').value;
+  updateStats();
+  renderAbsen();
+}
+
+function updateStats() {
+  const stats = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0 };
+  state.employees.forEach(e => {
+    if (stats[e.status] !== undefined) stats[e.status]++;
+  });
+  document.getElementById('stat-hadir').textContent = stats.Hadir;
+  document.getElementById('stat-izin').textContent = stats.Izin;
+  document.getElementById('stat-sakit').textContent = stats.Sakit;
+  document.getElementById('stat-alpha').textContent = stats.Alpha;
+}
+
+// ══════════════════════════════════════════
+// RENDER ABSEN PREVIEW
+// ══════════════════════════════════════════
+function renderAbsen() {
+  const paper = document.getElementById('absen-paper');
+  const company = state.companyName || 'Nama Perusahaan';
+  const period = state.period || 'Periode';
+  const printDate = state.printDate ? new Date(state.printDate).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+  const department = state.department || '-';
+
+  const stats = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0 };
+  state.employees.forEach(e => {
+    if (stats[e.status] !== undefined) stats[e.status]++;
+  });
+
+  const rowsHTML = state.employees.length === 0
+    ? '<tr><td colspan="7" style="text-align:center;opacity:0.3;padding:1.5rem;font-style:italic;">Belum ada data karyawan</td></tr>'
+    : state.employees.map((emp, i) => {
+        const badgeClass = emp.status === 'Hadir' ? 'badge-hadir' :
+                          emp.status === 'Izin' ? 'badge-izin' :
+                          emp.status === 'Sakit' ? 'badge-sakit' : 'badge-alpha';
+        const dateFormatted = emp.date ? new Date(emp.date).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '-';
+        return `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${emp.name}</td>
+            <td>${dateFormatted}</td>
+            <td style="text-align:center;">${emp.timeIn || '-'}</td>
+            <td style="text-align:center;">${emp.timeOut || '-'}</td>
+            <td><span class="status-badge ${badgeClass}">${emp.status}</span></td>
+            <td style="font-size:10px;opacity:0.6;">${emp.notes || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+  paper.innerHTML = `
+    <div class="absen-watermark">DOCUFORGE</div>
+    
+    <div class="absen-header">
+      <div class="absen-title">DAFTAR ABSENSI KARYAWAN</div>
+      <div class="absen-subtitle">${company}</div>
+    </div>
+
+    <div class="absen-meta">
+      <div><strong>Periode:</strong> ${period}</div>
+      <div><strong>Divisi:</strong> ${department}</div>
+      <div><strong>Tanggal Cetak:</strong> ${printDate}</div>
+    </div>
+
+    <div class="absen-summary">
+      <div class="summary-item sum-hadir">
+        <div class="summary-num">${stats.Hadir}</div>
+        <div class="summary-label">Hadir</div>
+      </div>
+      <div class="summary-item sum-izin">
+        <div class="summary-num">${stats.Izin}</div>
+        <div class="summary-label">Izin</div>
+      </div>
+      <div class="summary-item sum-sakit">
+        <div class="summary-num">${stats.Sakit}</div>
+        <div class="summary-label">Sakit</div>
+      </div>
+      <div class="summary-item sum-alpha">
+        <div class="summary-num">${stats.Alpha}</div>
+        <div class="summary-label">Alpha</div>
+      </div>
+    </div>
+
+    <table class="absen-table">
+      <thead>
+        <tr>
+          <th style="width:36px;text-align:center;">No</th>
+          <th style="width:25%;">Nama Karyawan</th>
+          <th style="width:15%;">Tanggal</th>
+          <th style="width:12%;text-align:center;">Jam Masuk</th>
+          <th style="width:12%;text-align:center;">Jam Keluar</th>
+          <th style="width:14%;">Status</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHTML}
+      </tbody>
+    </table>
+
+    <div class="signature-area">
+      <div class="signature-box">
+        <div class="sig-label">Mengetahui,<br>Manager HRD</div>
+        <div class="sig-name">(_____________)</div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+// MODAL DOWNLOAD
+// ══════════════════════════════════════════
+function showDownloadModal() {
+  document.getElementById('modal-download').classList.add('show');
+}
+function closeDownloadModal() {
+  document.getElementById('modal-download').classList.remove('show');
+}
+
+// Klik di luar modal untuk tutup
+document.getElementById('modal-download').addEventListener('click', function(e) {
+  if (e.target === this) closeDownloadModal();
+});
+document.getElementById('modal-add-emp').addEventListener('click', function(e) {
+  if (e.target === this) closeAddModal();
+});
+
+function processPayment() {
+  // TODO: Integrasi payment gateway di Fase 3
+  alert('🚧 Sistem pembayaran akan segera aktif!\n\nUntuk saat ini, fitur ini masih dalam pengembangan.\nSilakan hubungi kami di: hello@docuforge.id');
+  closeDownloadModal();
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Set tanggal hari ini
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('print-date').value = today;
+
+  // Data contoh
+  state.employees = [
+    { name: 'Jalu', date: '2025-01-15', timeIn: '08:00', timeOut: '17:00', status: 'Hadir', notes: '' },
+    { name: 'Jhonko', date: '2025-01-15', timeIn: '08:10', timeOut: '17:05', status: 'Hadir', notes: '' },
+    { name: 'Babang', date: '2025-01-15', timeIn: '08:05', timeOut: '17:00', status: 'Hadir', notes: '' }
+  ];
+
+  renderEmpList();
+  updateAbsen();
+});
+</script>
+</body>
+</html>
