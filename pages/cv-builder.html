@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../assets/pdf-generator.js"></script>
 
   <style>
     :root {
@@ -618,23 +619,32 @@
   <div class="modal-box">
     <div class="modal-icon">📄</div>
     <div class="modal-title">Download CV Anda</div>
-    <div class="modal-desc">CV Anda sudah siap! Download versi premium untuk mendapatkan PDF berkualitas tinggi tanpa watermark.</div>
-    <div class="modal-price">Rp 5.000</div>
-    <div class="modal-price-sub">Bayar sekali, download selamanya</div>
+    <div class="modal-desc">Pilih versi download yang Anda inginkan</div>
 
-    <div style="background:var(--cream);border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;text-align:left;">
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;">
-        <span style="color:var(--teal);font-weight:600;">✓</span> PDF kualitas tinggi (300 dpi)
+    <!-- FREE VERSION -->
+    <div style="background:var(--cream);border-radius:10px;padding:14px 16px;margin-bottom:12px;text-align:left;border:1.5px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-weight:700;font-size:14px;">Gratis</span>
+        <span style="background:rgba(40,167,69,0.12);color:#28a745;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;">RECOMMENDED</span>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;">
-        <span style="color:var(--teal);font-weight:600;">✓</span> Tanpa watermark DocuForge
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
-        <span style="color:var(--teal);font-weight:600;">✓</span> Format ATS-friendly
-      </div>
+      <div style="font-size:12px;opacity:0.65;margin-bottom:10px;">Download PDF dengan watermark kecil</div>
+      <button onclick="downloadFreeCV()" style="width:100%;padding:10px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;font-family:'Syne',sans-serif;">
+        ⬇ Download Gratis
+      </button>
     </div>
 
-    <button class="btn-pay" onclick="processPayment()">💳 Bayar & Download — Rp 5.000</button>
+    <!-- PREMIUM VERSION -->
+    <div style="background:linear-gradient(135deg,rgba(212,84,26,0.08),rgba(212,84,26,0.03));border-radius:10px;padding:14px 16px;margin-bottom:1rem;text-align:left;border:1.5px solid rgba(212,84,26,0.2);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-weight:700;font-size:14px;">Premium</span>
+        <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--accent);">Rp 5.000</span>
+      </div>
+      <div style="font-size:11px;opacity:0.6;margin-bottom:10px;">
+        ✓ Tanpa watermark &nbsp;•&nbsp; ✓ Kualitas tinggi &nbsp;•&nbsp; ✓ ATS-friendly
+      </div>
+      <button class="btn-pay" onclick="processPayment()">💳 Beli Premium — Rp 5.000</button>
+    </div>
+
     <button class="btn-modal-close" onclick="closeModal()">Tutup</button>
   </div>
 </div>
@@ -1016,10 +1026,53 @@ document.getElementById('modal-download').addEventListener('click', function(e) 
   if (e.target === this) closeModal();
 });
 
-function processPayment() {
-  // TODO: Integrasi Tripay / Midtrans di Fase 3
-  alert('🚧 Sistem pembayaran akan segera aktif!\n\nUntuk saat ini, fitur ini masih dalam pengembangan.\nSilakan hubungi kami di: hello@docuforge.id');
+// ══════════════════════════════════════════
+// DOWNLOAD FUNCTIONS
+// ══════════════════════════════════════════
+
+/**
+ * Download FREE PDF (no watermark in BETA)
+ */
+function downloadFreeCV() {
   closeModal();
+  
+  // Check if PDF generator is loaded
+  if (typeof window.DocuForgePDF === 'undefined') {
+    alert('⏳ PDF engine masih loading... Coba lagi dalam 2 detik.');
+    setTimeout(() => {
+      if (typeof window.DocuForgePDF !== 'undefined') {
+        window.DocuForgePDF.generateCV();
+      }
+    }, 2000);
+    return;
+  }
+  
+  // Generate CV PDF
+  window.DocuForgePDF.generateCV();
+}
+
+/**
+ * Process Payment - For now generates FREE PDF (BETA)
+ * TODO: Add payment gateway later
+ */
+function processPayment() {
+  closeModal();
+  
+  // Check if PDF generator is loaded
+  if (typeof window.DocuForgePDF === 'undefined') {
+    alert('⏳ Mohon tunggu, sistem PDF masih loading... Coba lagi dalam 2 detik.');
+    setTimeout(() => {
+      if (typeof window.DocuForgePDF !== 'undefined') {
+        window.DocuForgePDF.generateCV();
+      } else {
+        alert('❌ Error loading PDF generator. Silakan refresh halaman.');
+      }
+    }, 2000);
+    return;
+  }
+  
+  // Generate PDF (tanpa watermark - BETA version)
+  window.DocuForgePDF.generateCV();
 }
 
 // ══════════════════════════════════════════
@@ -1030,7 +1083,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Isi contoh data
   document.getElementById('nama').value     = 'Sapari Co';
   document.getElementById('posisi').value   = 'Freelancer';
-  document.getElementById('email').value    = 'saparicom@gmail.com';
+  document.getElementById('email').value    = 'saparicom77@gmail.com';
   document.getElementById('telepon').value  = '08817464144';
   document.getElementById('kota').value     = 'DKI Jakarta';
   document.getElementById('linkedin').value = 'linkedin.com/in/sapari';
